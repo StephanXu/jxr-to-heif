@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
     [ValidatePattern('^v?\d+\.\d+\.\d+$')]
-    [string]$Version = 'v0.1.2',
+    [string]$Version = 'v0.1.3',
     [string]$OutputDirectory,
     [switch]$SkipTests
 )
@@ -36,6 +36,11 @@ New-Item -ItemType Directory -Path $signingDirectory -Force | Out-Null
 
 dotnet restore .\JxrHdr.slnx --locked-mode --nologo
 if ($LASTEXITCODE -ne 0) { throw 'NuGet 还原失败。' }
+
+# Hosted runners do not necessarily include the Windows x64 runtime pack in the
+# SDK installation. Restore it into this repository's local package cache.
+dotnet restore $appProject --runtime win-x64 --nologo
+if ($LASTEXITCODE -ne 0) { throw 'WinUI win-x64 运行时还原失败。' }
 
 dotnet build $appProject --configuration Release --no-restore --nologo -v:minimal -p:Platform=x64
 if ($LASTEXITCODE -ne 0) { throw 'WinUI Release 构建失败。' }
@@ -114,7 +119,7 @@ Compress-Archive -Path (Join-Path $installerStage '*') -DestinationPath $install
 
 $cliStage = Join-Path $releaseDirectory 'cli-portable'
 New-Item -ItemType Directory -Path $cliStage -Force | Out-Null
-dotnet restore $cliProject --runtime win-x64 --locked-mode --nologo
+dotnet restore $cliProject --runtime win-x64 --nologo
 if ($LASTEXITCODE -ne 0) { throw 'CLI win-x64 运行时还原失败。' }
 dotnet publish $cliProject --configuration Release --runtime win-x64 --self-contained true --no-restore --output $cliStage -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true --nologo -v:minimal
 if ($LASTEXITCODE -ne 0) { throw 'CLI 便携版发布失败。' }
