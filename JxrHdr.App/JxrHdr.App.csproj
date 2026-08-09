@@ -80,6 +80,8 @@
   <PropertyGroup>
     <PublishReadyToRun Condition="'$(Configuration)' == 'Debug'">False</PublishReadyToRun>
     <PublishReadyToRun Condition="'$(Configuration)' != 'Debug'">True</PublishReadyToRun>
+    <!-- Include the Windows App SDK runtime in distributable Release builds. -->
+    <WindowsAppSDKSelfContained Condition="'$(Configuration)' != 'Debug'">true</WindowsAppSDKSelfContained>
     <!-- WinUI and the Windows SDK projection are not trim-safe in this app. Keeping
          the release package untrimmed also preserves the history JSON model. -->
     <PublishTrimmed>False</PublishTrimmed>

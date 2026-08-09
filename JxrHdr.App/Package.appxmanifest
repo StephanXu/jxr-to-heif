@@ -9,15 +9,15 @@
   IgnorableNamespaces="uap rescap systemai">
 
   <Identity
-    Name="6037D6FD-2B3C-4EC2-B04E-12451832643B"
-    Publisher="CN=AppPublisher"
-    Version="1.0.0.0" />
+    Name="JxrHdr"
+    Publisher="CN=Stephan Xu"
+    Version="0.1.1.0" />
 
   <mp:PhoneIdentity PhoneProductId="6037D6FD-2B3C-4EC2-B04E-12451832643B" PhonePublisherId="00000000-0000-0000-0000-000000000000"/>
 
   <Properties>
-    <DisplayName>JxrHdr.App</DisplayName>
-    <PublisherDisplayName>AppPublisher</PublisherDisplayName>
+    <DisplayName>JXR HDR</DisplayName>
+    <PublisherDisplayName>Stephan Xu</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
   </Properties>
 
@@ -35,8 +35,8 @@
       Executable="$targetnametoken$.exe"
       EntryPoint="$targetentrypoint$">
       <uap:VisualElements
-        DisplayName="JxrHdr.App"
-        Description="JxrHdr.App"
+        DisplayName="JXR HDR"
+        Description="Convert Windows HDR JPEG XR screenshots to HDR HEIC"
         BackgroundColor="transparent"
         Square150x150Logo="Assets\Square150x150Logo.png"
         Square44x44Logo="Assets\Square44x44Logo.png">
