@@ -1,0 +1,405 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Page
+    x:Class="JxrHdr_App.MainPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:local="using:JxrHdr_App"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:viewModels="using:JxrHdr_App.ViewModels"
+    Background="{ThemeResource ApplicationPageBackgroundThemeBrush}"
+    Loaded="Page_Loaded"
+    mc:Ignorable="d">
+
+    <Grid
+        x:Name="DropSurface"
+        AllowDrop="True"
+        AutomationProperties.AutomationId="DropSurface"
+        Background="Transparent"
+        DragEnter="DropSurface_DragEnter"
+        DragOver="DropSurface_DragOver"
+        Drop="DropSurface_Drop">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="24,16,24,12" ColumnSpacing="16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Spacing="2">
+                <TextBlock Style="{ThemeResource TitleTextBlockStyle}" Text="JXR HDR" />
+                <TextBlock
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    Style="{ThemeResource BodyTextBlockStyle}"
+                    Text="转换为 iPhone 兼容的 10-bit HDR HEIC" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <Button AutomationProperties.AutomationId="BtnAddFiles" Click="AddFiles_Click" ToolTipService.ToolTip="选择一个或多个 JXR 文件">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <FontIcon Glyph="&#xE8B7;" />
+                        <TextBlock Text="添加文件" />
+                    </StackPanel>
+                </Button>
+                <Button AutomationProperties.AutomationId="BtnAddFolder" Click="AddFolder_Click" ToolTipService.ToolTip="选择并扫描一个文件夹">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <FontIcon Glyph="&#xE8B7;" />
+                        <TextBlock Text="添加文件夹" />
+                    </StackPanel>
+                </Button>
+                <Button x:Name="HistoryButton" AutomationProperties.AutomationId="BtnHistory" ToolTipService.ToolTip="重新载入此前完成的任务">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <FontIcon Glyph="&#xE81C;" />
+                        <TextBlock Text="最近任务" />
+                    </StackPanel>
+                    <Button.Flyout>
+                        <Flyout x:Name="HistoryFlyout" Placement="Bottom">
+                            <StackPanel Width="380" MaxHeight="420" Spacing="8">
+                                <TextBlock Style="{ThemeResource SubtitleTextBlockStyle}" Text="最近完成的任务" />
+                                <TextBlock
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                    Text="重新载入设置后会重新扫描文件，并再次检查重名。"
+                                    TextWrapping="Wrap" />
+                                <TextBlock
+                                    Visibility="{x:Bind local:MainPage.InvertBoolToVisibility(ViewModel.HasHistory), Mode=OneWay}"
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                    Text="还没有可复用的任务。" />
+                                <ListView
+                                    MaxHeight="300"
+                                    AutomationProperties.AutomationId="HistoryList"
+                                    ItemsSource="{x:Bind ViewModel.HistoryItems, Mode=OneWay}"
+                                    SelectionMode="None">
+                                    <ListView.ItemTemplate>
+                                        <DataTemplate x:DataType="viewModels:HistoryEntryViewModel">
+                                            <Button
+                                                HorizontalAlignment="Stretch"
+                                                HorizontalContentAlignment="Stretch"
+                                                Tag="{x:Bind}"
+                                                Click="HistoryEntry_Click">
+                                                <StackPanel Spacing="2">
+                                                    <TextBlock FontWeight="SemiBold" Text="{x:Bind Title}" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock
+                                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                        Style="{ThemeResource CaptionTextBlockStyle}"
+                                                        Text="{x:Bind Summary}"
+                                                        TextTrimming="CharacterEllipsis" />
+                                                </StackPanel>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ListView.ItemTemplate>
+                                </ListView>
+                            </StackPanel>
+                        </Flyout>
+                    </Button.Flyout>
+                </Button>
+                <ToggleSwitch
+                    Margin="8,0,0,0"
+                    AutomationProperties.AutomationId="TglRecursive"
+                    IsOn="{x:Bind ViewModel.IncludeSubfolders, Mode=TwoWay}"
+                    OffContent="仅当前文件夹"
+                    OnContent="包含子文件夹"
+                    Toggled="IncludeSubfolders_Toggled" />
+            </StackPanel>
+        </Grid>
+
+        <InfoBar
+            Grid.Row="1"
+            Margin="24,0,24,12"
+            AutomationProperties.AutomationId="InfoStatus"
+            IsOpen="{x:Bind ViewModel.IsInfoBarOpen, Mode=TwoWay}"
+            IsClosable="True"
+            Message="{x:Bind ViewModel.InfoBarMessage, Mode=OneWay}"
+            Severity="{x:Bind ViewModel.InfoBarSeverity, Mode=OneWay}"
+            Title="{x:Bind ViewModel.InfoBarTitle, Mode=OneWay}" />
+
+        <Grid Grid.Row="2" Margin="24,0,24,12">
+            <Border
+                Padding="48"
+                HorizontalAlignment="Stretch"
+                VerticalAlignment="Stretch"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1"
+                CornerRadius="12"
+                Visibility="{x:Bind local:MainPage.InvertBoolToVisibility(ViewModel.HasRows), Mode=OneWay}">
+                <StackPanel
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    MaxWidth="540"
+                    Spacing="14">
+                    <FontIcon
+                        HorizontalAlignment="Center"
+                        FontSize="40"
+                        Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                        Glyph="&#xE8B7;" />
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        Style="{ThemeResource SubtitleTextBlockStyle}"
+                        Text="把 JXR 文件或文件夹拖到这里" />
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        Text="支持 .jxr、.wdp 和 .hdp。拖入文件夹后会立即搜索待转换文件。"
+                        TextAlignment="Center"
+                        TextWrapping="Wrap" />
+                    <StackPanel HorizontalAlignment="Center" Orientation="Horizontal" Spacing="8">
+                        <Button AutomationProperties.AutomationId="BtnEmptyAddFiles" Click="AddFiles_Click" Content="选择文件" />
+                        <Button AutomationProperties.AutomationId="BtnEmptyAddFolder" Click="AddFolder_Click" Content="选择文件夹" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <Grid Visibility="{x:Bind local:MainPage.BoolToVisibility(ViewModel.HasRows), Mode=OneWay}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <Grid
+                    Height="40"
+                    Padding="8,0"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="36" />
+                        <ColumnDefinition Width="2*" />
+                        <ColumnDefinition Width="2*" />
+                        <ColumnDefinition Width="156" />
+                        <ColumnDefinition Width="156" />
+                    </Grid.ColumnDefinitions>
+                    <CheckBox
+                        VerticalAlignment="Center"
+                        AutomationProperties.Name="全选可转换文件"
+                        Click="SelectAll_Click" />
+                    <TextBlock Grid.Column="1" VerticalAlignment="Center" FontWeight="SemiBold" Text="来源" />
+                    <TextBlock Grid.Column="2" VerticalAlignment="Center" FontWeight="SemiBold" Text="输出 HEIC" />
+                    <TextBlock Grid.Column="3" VerticalAlignment="Center" AutomationProperties.AutomationId="HdrQueueStatus" FontWeight="SemiBold" Text="状态" />
+                    <TextBlock Grid.Column="4" VerticalAlignment="Center" AutomationProperties.AutomationId="HdrQueueActions" FontWeight="SemiBold" Text="操作" />
+                </Grid>
+
+                <ListView
+                    Grid.Row="1"
+                    Margin="0,4,0,0"
+                    IsEnabled="{x:Bind local:MainPage.Not(ViewModel.IsBusy), Mode=OneWay}"
+                    AutomationProperties.AutomationId="PreviewList"
+                    ItemsSource="{x:Bind ViewModel.Rows, Mode=OneWay}"
+                    SelectionMode="None">
+                    <ListView.ItemContainerStyle>
+                        <Style TargetType="ListViewItem">
+                            <Setter Property="Padding" Value="0" />
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                        </Style>
+                    </ListView.ItemContainerStyle>
+                    <ListView.ItemTemplate>
+                        <DataTemplate x:DataType="viewModels:ConversionRowViewModel">
+                            <Grid Height="56" Padding="8,4" ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="36" />
+                                    <ColumnDefinition Width="2*" />
+                                    <ColumnDefinition Width="2*" />
+                                    <ColumnDefinition Width="156" />
+                                    <ColumnDefinition Width="156" />
+                                </Grid.ColumnDefinitions>
+                                <CheckBox
+                                    VerticalAlignment="Center"
+                                    AutomationProperties.Name="是否转换此文件"
+                                    IsChecked="{x:Bind IsSelected, Mode=TwoWay}"
+                                    IsEnabled="{x:Bind IsSelectable, Mode=OneWay}" />
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+                                    <TextBlock FontSize="13" Text="{x:Bind SourceFileName}" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{x:Bind SourcePath}" />
+                                    <TextBlock
+                                        FontSize="11"
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                        Style="{ThemeResource CaptionTextBlockStyle}"
+                                        Text="{x:Bind SourceDirectory}"
+                                        TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="1">
+                                    <TextBlock
+                                        AutomationProperties.AutomationId="LblRowOutputFileName"
+                                        AutomationProperties.Name="按输出规则生成的文件名"
+                                        FontSize="13"
+                                        Text="{x:Bind OutputFileName, Mode=OneWay}"
+                                        TextTrimming="CharacterEllipsis"
+                                        ToolTipService.ToolTip="{x:Bind OutputPath, Mode=OneWay}" />
+                                    <TextBlock
+                                        FontSize="11"
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                        Style="{ThemeResource CaptionTextBlockStyle}"
+                                        Text="{x:Bind OutputDirectory, Mode=OneWay}"
+                                        TextTrimming="CharacterEllipsis"
+                                        TextWrapping="NoWrap" />
+                                </StackPanel>
+                                <Grid Grid.Column="3" VerticalAlignment="Center">
+                                    <FontIcon
+                                        AutomationProperties.AutomationId="IcnRowCompleted"
+                                        AutomationProperties.Name="转换完成，HDR 标记已回读校验"
+                                        FontSize="18"
+                                        Foreground="{ThemeResource SystemFillColorSuccessBrush}"
+                                        Glyph="&#xE73E;"
+                                        HorizontalAlignment="Center"
+                                        ToolTipService.ToolTip="转换完成，HDR 标记已回读校验"
+                                        Visibility="{x:Bind local:MainPage.BoolToVisibility(CanOpenOutput), Mode=OneWay}" />
+                                    <TextBlock
+                                        VerticalAlignment="Center"
+                                        AutomationProperties.AutomationId="RowStatus"
+                                        FontSize="12"
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                        Text="{x:Bind Status, Mode=OneWay}"
+                                        TextTrimming="WordEllipsis"
+                                        TextWrapping="Wrap"
+                                        Visibility="{x:Bind local:MainPage.InvertBoolToVisibility(CanOpenOutput), Mode=OneWay}" />
+                                </Grid>
+                                <StackPanel
+                                    Grid.Column="4"
+                                    VerticalAlignment="Center"
+                                    Orientation="Horizontal"
+                                    Spacing="4"
+                                    Visibility="{x:Bind local:MainPage.BoolToVisibility(CanOpenOutput), Mode=OneWay}">
+                                    <Button
+                                        Padding="8,4"
+                                        AutomationProperties.AutomationId="BtnOpenOutput"
+                                        AutomationProperties.Name="打开已生成的 HEIC"
+                                        Click="OpenOutputFile_Click"
+                                        Tag="{x:Bind}"
+                                        ToolTipService.ToolTip="使用默认应用打开此 HEIC"
+                                        Content="打开" />
+                                    <Button
+                                        Padding="8,4"
+                                        AutomationProperties.AutomationId="BtnOpenOutputFolder"
+                                        AutomationProperties.Name="打开输出文件夹"
+                                        Click="OpenOutputFolder_Click"
+                                        Tag="{x:Bind}"
+                                        ToolTipService.ToolTip="在文件资源管理器中显示输出文件夹"
+                                        Content="打开文件夹" />
+                                </StackPanel>
+                            </Grid>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
+            </Grid>
+        </Grid>
+
+        <Border
+            Grid.Row="3"
+            Padding="24,14"
+            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="0,1,0,0">
+            <Grid RowSpacing="10">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Grid ColumnSpacing="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Spacing="4">
+                        <TextBlock Style="{ThemeResource CaptionTextBlockStyle}" Text="输出位置" />
+                        <RadioButtons
+                            SelectedIndex="{x:Bind ViewModel.OutputModeIndex, Mode=TwoWay}"
+                            AutomationProperties.AutomationId="RdoOutputMode"
+                            SelectionChanged="OutputMode_SelectionChanged">
+                            <RadioButton AutomationProperties.AutomationId="RdoOutputCurrent" Content="当前文件夹" />
+                            <RadioButton AutomationProperties.AutomationId="RdoOutputOther" Content="其他文件夹" />
+                        </RadioButtons>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Spacing="6" Visibility="{x:Bind local:MainPage.AlongsideOutputVisibility(ViewModel.OutputModeIndex), Mode=OneWay}">
+                        <TextBlock Style="{ThemeResource CaptionTextBlockStyle}" Text="文件名后缀" />
+                        <TextBox
+                            Width="150"
+                            AutomationProperties.AutomationId="TxtSuffix"
+                            PlaceholderText="例如 _HDR10"
+                            Text="{x:Bind ViewModel.Suffix, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                            LostFocus="Suffix_LostFocus" />
+                    </StackPanel>
+                    <Grid Grid.Column="1" RowSpacing="6" ColumnSpacing="8" Visibility="{x:Bind local:MainPage.ChosenOutputVisibility(ViewModel.OutputModeIndex), Mode=OneWay}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Style="{ThemeResource CaptionTextBlockStyle}" Text="输出文件夹（保留原文件名）" />
+                        <TextBox
+                            Grid.Row="1"
+                            MinWidth="280"
+                            AutomationProperties.AutomationId="TxtOutputDirectory"
+                            PlaceholderText="选择一个输出文件夹"
+                            Text="{x:Bind ViewModel.OutputDirectory, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                            LostFocus="OutputDirectory_LostFocus" />
+                        <Button Grid.Row="1" Grid.Column="1" Margin="8,0,0,0" AutomationProperties.AutomationId="BtnChooseOutputFolder" Click="ChooseOutputFolder_Click" Content="浏览" />
+                    </Grid>
+                    <StackPanel Grid.Column="2" HorizontalAlignment="Right" Spacing="6">
+                        <TextBlock Style="{ThemeResource CaptionTextBlockStyle}" Text="已有同名文件" />
+                        <ComboBox
+                            MinWidth="150"
+                            AutomationProperties.AutomationId="CmbExistingPolicy"
+                            SelectedIndex="{x:Bind ViewModel.ExistingFilePolicyIndex, Mode=TwoWay}"
+                            SelectionChanged="ExistingPolicy_SelectionChanged">
+                            <ComboBoxItem Content="跳过" />
+                            <ComboBoxItem Content="自动编号" />
+                            <ComboBoxItem Content="覆盖" />
+                        </ComboBox>
+                    </StackPanel>
+                </Grid>
+
+                <Grid Grid.Row="1" ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock AutomationProperties.AutomationId="TxtActivity" Text="{x:Bind ViewModel.CurrentActivity, Mode=OneWay}" TextTrimming="CharacterEllipsis" />
+                        <ProgressBar
+                            Width="280"
+                            Height="4"
+                            AutomationProperties.AutomationId="PrgConversion"
+                            Margin="0,5,0,0"
+                            Maximum="100"
+                            Value="{x:Bind ViewModel.ProgressValue, Mode=OneWay}"
+                            Visibility="{x:Bind local:MainPage.BoolToVisibility(ViewModel.IsBusy), Mode=OneWay}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                        <TextBlock VerticalAlignment="Center" Text="质量" />
+                        <NumberBox
+                            Width="90"
+                            AutomationProperties.AutomationId="NumQuality"
+                            Maximum="100"
+                            Minimum="0"
+                            SmallChange="1"
+                            SpinButtonPlacementMode="Compact"
+                            Value="{x:Bind ViewModel.QualityValue, Mode=TwoWay}" />
+                    </StackPanel>
+                    <Button
+                        Grid.Column="2"
+                        AutomationProperties.AutomationId="BtnConvert"
+                        IsEnabled="{x:Bind ViewModel.CanStartConversion, Mode=OneWay}"
+                        Click="StartConversion_Click"
+                        Style="{StaticResource AccentButtonStyle}">
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <FontIcon Glyph="&#xE768;" />
+                            <TextBlock Text="{x:Bind ViewModel.ConvertButtonText, Mode=OneWay}" />
+                        </StackPanel>
+                    </Button>
+                    <Button
+                        Grid.Column="3"
+                        AutomationProperties.AutomationId="BtnCancel"
+                        IsEnabled="{x:Bind ViewModel.CanCancel, Mode=OneWay}"
+                        Click="CancelConversion_Click"
+                        Content="取消" />
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+</Page>

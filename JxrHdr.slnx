@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="JxrHdr.App/JxrHdr.App.csproj" />
+  <Project Path="JxrHdr.Cli/JxrHdr.Cli.csproj" />
+  <Project Path="JxrHdr.Core/JxrHdr.Core.csproj" />
+  <Project Path="JxrHdr.Tests/JxrHdr.Tests.csproj" />
+</Solution>

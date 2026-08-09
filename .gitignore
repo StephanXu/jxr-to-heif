@@ -1,0 +1,12 @@
+.packages/
+.vs/
+artifacts/
+TestResults/
+**/bin/
+**/obj/
+*.user
+*.suo
+*.log
+
+# Local task history is user data, not source.
+data/

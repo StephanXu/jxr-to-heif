@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "JxrHdr.App (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "JxrHdr.App (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}
