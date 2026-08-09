@@ -1,12 +1,18 @@
 # Changelog
 
-## v0.1.3 — 2026-08-09
+## v0.1.4 — 2026-08-09
 
 首个正式二进制 GitHub Release。
 
-- 在 GitHub Windows runner 上显式还原 x64 .NET 运行时包，避免依赖构建机缓存。
+- 移除非必需的 ReadyToRun 优化依赖，使 Release 能在干净的 GitHub Windows runner 上构建。
 - 发布自包含的 x64 WinUI MSIX 安装包、当前版本公钥证书、一键安装脚本及 SHA-256 校验清单。
 - 发布无需 .NET 安装的 `jxrhdr.exe` x64 CLI 便携包。
+
+## v0.1.3 — 2026-08-09
+
+GitHub Windows runner 的 x64 运行时还原修订。
+
+- 显式还原 x64 .NET 运行时包，避免依赖构建机缓存。
 
 ## v0.1.2 — 2026-08-09
 

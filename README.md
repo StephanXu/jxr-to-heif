@@ -41,7 +41,7 @@
 - `JxrHdr-vX.Y.Z-x64-installer.zip`：图形界面的自包含 MSIX 安装包。解压后运行 `Install-JxrHdr.ps1`，它会把随包的公钥证书导入当前用户的受信任人员存储，再安装应用；不需要管理员权限。
 - `jxrhdr-vX.Y.Z-x64-portable.zip`：无需安装 .NET 的 CLI 便携版，解压后运行 `jxrhdr.exe --help`。
 
-当前首个二进制发布版本为 `v0.1.3`。MSIX 使用项目随附的自签名证书，Windows 会显示发行者为 `Stephan Xu`；这适合个人/小范围分发。若以后需要让所有用户无需导入证书即可安装，应替换为受信任 CA 的代码签名证书。
+当前首个二进制发布版本为 `v0.1.4`。MSIX 使用项目随附的自签名证书，Windows 会显示发行者为 `Stephan Xu`；这适合个人/小范围分发。若以后需要让所有用户无需导入证书即可安装，应替换为受信任 CA 的代码签名证书。
 
 ## CLI
 
@@ -100,6 +100,6 @@ WinUI 的可重复 UI 自动化检查：
 
 ## 分发和许可
 
-首个源码版本为 [`v0.1.0`](CHANGELOG.md)，首个二进制发布版本为 [`v0.1.3`](CHANGELOG.md)。
+首个源码版本为 [`v0.1.0`](CHANGELOG.md)，首个二进制发布版本为 [`v0.1.4`](CHANGELOG.md)。
 
 `tools/x64/heif-enc.exe` 静态包含 x265 Main10。该组合主要适合个人/内部使用；若计划公开、闭源或商业分发，请先审阅 GPL、LGPL 以及 HEVC 专利许可义务。已随仓库附带的许可证和说明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
